@@ -3,49 +3,60 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>وسق — تطبيق التوصيل</title>
-<meta name="description" content="وسق: توصيل الطلبات داخل العراق، المقر الرئيسي بابل. نزّل التطبيق لأندرويد.">
-<meta property="og:title" content="وسق — تطبيق التوصيل">
-<meta property="og:description" content="أنشئ شحنتك وتابعها لحظة بلحظة، بالدينار العراقي.">
-<meta property="og:image" content="icon.png">
+<title>وسق — تحميل التطبيق</title>
+<meta name="description" content="وسق من خدماتي: توصيل الطلبات من بابل لكل العراق. حمّل التطبيق لأندرويد بضغطة وحدة.">
+<meta property="og:title" content="وسق — توصيل من بابل لكل العراق">
+<meta property="og:description" content="حمّل تطبيق وسق مجاناً لأندرويد بضغطة وحدة.">
+<meta property="og:image" content="https://raw.githubusercontent.com/hayder-alshimary/Wasq/main/wasq-ad-v2.jpg">
 <link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
-  :root{--g:#06433f;--g2:#0a5a54;--o:#f2a11d;--w:#fff}
+  :root{--g:#063835;--g2:#0b4f4a;--o:#f59e0b}
   *{box-sizing:border-box;margin:0}
-  body{font-family:"Cairo","Segoe UI",Tahoma,sans-serif;background:linear-gradient(160deg,var(--g),#032a27);color:var(--w);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
-  .card{max-width:420px;width:100%;text-align:center}
-  img.icon{width:128px;height:128px;border-radius:30px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
-  h1{font-size:44px;margin:18px 0 4px}
-  .tag{opacity:.85;font-size:17px;line-height:1.7}
-  .btn{display:block;margin:28px 0 10px;background:var(--o);color:#1d1300;font-weight:800;font-size:20px;padding:16px;border-radius:16px;text-decoration:none}
-  .meta{font-size:13px;opacity:.7}
-  ul{list-style:none;padding:0;margin:26px 0;text-align:right;background:rgba(255,255,255,.07);border-radius:16px;padding:16px 18px}
-  li{padding:6px 0;font-size:15px}
-  li::before{content:"●";color:var(--o);margin-left:8px}
-  details{text-align:right;background:rgba(255,255,255,.07);border-radius:16px;padding:14px 18px;font-size:14px;line-height:1.9}
-  summary{cursor:pointer;font-weight:700}
+  body{font-family:"Cairo",Tahoma,sans-serif;background:radial-gradient(circle at 80% 0,#14726b,var(--g) 60%);color:#fff;min-height:100vh;display:flex;justify-content:center;padding:28px 18px 40px}
+  main{max-width:420px;width:100%;text-align:center}
+  .tag{display:inline-block;background:var(--o);color:#1d1300;font-weight:700;font-size:14px;padding:4px 14px;border-radius:20px}
+  img.icon{width:112px;height:112px;border-radius:28px;margin:22px auto 10px;display:block;box-shadow:0 14px 40px rgba(0,0,0,.4)}
+  h1{font-size:46px;font-weight:900;line-height:1.1}
+  .sub{opacity:.9;font-size:17px;margin-top:4px}
+  .btn{display:flex;align-items:center;justify-content:center;gap:10px;margin:26px 0 8px;background:var(--o);color:#1d1300;font-weight:900;font-size:22px;padding:18px;border-radius:18px;text-decoration:none;box-shadow:0 10px 30px rgba(245,158,11,.35)}
+  .btn:active{transform:scale(.98)}
+  .meta{font-size:13px;opacity:.75}
+  .steps{margin:26px 0 0;text-align:right;background:rgba(255,255,255,.08);border-radius:18px;padding:16px 18px}
+  .steps h2{font-size:17px;margin-bottom:8px}
+  .step{display:flex;gap:12px;align-items:flex-start;padding:8px 0;font-size:15px;line-height:1.6}
+  .n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--o);color:#1d1300;font-weight:900;display:flex;align-items:center;justify-content:center}
+  .step b{color:var(--o)}
+  .help{margin-top:18px;font-size:15px}
+  .help a{color:#fff;font-weight:700}
+  .ios{display:none;background:rgba(255,255,255,.12);border-radius:14px;padding:12px;margin-top:14px;font-size:14px}
 </style>
 </head>
 <body>
-<main class="card">
+<main>
+  <span class="tag">من خدماتي</span>
   <img class="icon" src="icon.png" alt="شعار وسق">
   <h1>وسق</h1>
-  <p class="tag">توصيل الطلبات داخل العراق، من بابل لكل المحافظات، وبالدينار العراقي.</p>
-  <a class="btn" href="wasq.apk" download>⬇ تنزيل التطبيق لأندرويد</a>
-  <p class="meta">الإصدار 15.0 · لأندرويد 7 وأحدث</p>
-  <ul>
-    <li>أنشئ شحنتك واحسب السعر قبل ما ترسل</li>
-    <li>تتبّع طلبك على الخريطة لحظة بلحظة</li>
-    <li>إشعارات بكل تحديث وإيصال مطبوع مع QR</li>
-    <li>سجّل كمندوب أو صاحب متجر</li>
-  </ul>
-  <details>
-    <summary>طريقة التثبيت</summary>
-    ١. اضغط زر التنزيل وانتظر يكمل الملف.<br>
-    ٢. افتح الملف من الإشعارات أو من مجلد التنزيلات.<br>
-    ٣. إذا طلب منك، فعّل «السماح بالتثبيت من هذا المصدر».<br>
-    ٤. اضغط «تثبيت». إذا عندك نسخة وسق من Google Play، احذفها أول.
-  </details>
+  <p class="sub">توصيل طلباتك من بابل لكل العراق</p>
+
+  <a class="btn" id="dl" href="wasq.apk" download="wasq.apk">⬇ حمّل التطبيق مجاناً</a>
+  <p class="meta">لأندرويد • حجم الملف 23 ميغا تقريباً</p>
+  <p class="ios" id="ios">التطبيق حالياً لأجهزة أندرويد فقط. افتح هذا الرابط من تلفون أندرويد.</p>
+
+  <section class="steps">
+    <h2>التثبيت بثلاث خطوات</h2>
+    <div class="step"><span class="n">1</span><span>اضغط زر <b>حمّل التطبيق</b> وانتظر يكمل التنزيل.</span></div>
+    <div class="step"><span class="n">2</span><span>افتح الملف من الإشعار، وإذا طلب اضغط <b>الإعدادات</b> وفعّل <b>السماح من هذا المصدر</b>.</span></div>
+    <div class="step"><span class="n">3</span><span>اضغط <b>تثبيت</b>. إذا طلع تنبيه Google Play اضغط <b>إرسال هذه المرة</b> ثم <b>تثبيت على أي حال</b>.</span></div>
+  </section>
+
+  <p class="help">تحتاج مساعدة؟ واتساب: <a href="https://wa.me/9647747839252">07747839252</a></p>
 </main>
+<script>
+{
+  if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) document.getElementById('ios').style.display = 'block';
+}
+</script>
 </body>
 </html>
