@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تتبّع شحنتك — وسق</title>
+<link rel="icon" href="/icon.png">
+<style>
+  :root{--g:#0b4f4a;--g2:#063835;--a:#f59e0b;--bg:#f4f6f5;--t:#12302d;--m:#5b6f6c}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--t)}
+  header{background:linear-gradient(135deg,var(--g),var(--g2));color:#fff;padding:22px 18px 70px;text-align:center}
+  header img{width:56px;height:56px;border-radius:16px}
+  header h1{margin:8px 0 2px;font-size:22px}
+  header p{margin:0;opacity:.85;font-size:14px}
+  main{max-width:520px;margin:-52px auto 24px;padding:0 14px}
+  .card{background:#fff;border-radius:20px;padding:18px;box-shadow:0 6px 24px rgba(0,0,0,.08);margin-bottom:14px}
+  .code{font-size:13px;color:var(--m)}
+  .code b{font-size:20px;color:var(--t);letter-spacing:1px}
+  .route{display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-weight:700}
+  .route span{background:#e7f1ef;border-radius:12px;padding:8px 12px}
+  .badge{display:inline-block;margin-top:14px;background:var(--a);color:#1d1300;font-weight:800;border-radius:999px;padding:8px 16px}
+  .badge.cancel{background:#fee2e2;color:#991b1b}
+  ol{list-style:none;margin:0;padding:0}
+  li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;position:relative}
+  li .dot{flex:none;width:26px;height:26px;border-radius:50%;background:#dfe7e5;color:#fff;display:grid;place-items:center;font-size:14px;font-weight:800}
+  li.done .dot{background:var(--g)}
+  li.now .dot{background:var(--a);color:#1d1300}
+  li .tx b{display:block;font-size:15px}
+  li .tx small{color:var(--m)}
+  li:not(:last-child)::after{content:"";position:absolute;right:12px;top:38px;bottom:-8px;width:2px;background:#dfe7e5}
+  li.done:not(:last-child)::after{background:var(--g)}
+  .muted{color:var(--m);font-size:13px;text-align:center}
+  a.btn{display:block;text-align:center;background:var(--g);color:#fff;text-decoration:none;font-weight:800;border-radius:14px;padding:14px;margin-top:6px}
+</style>
+</head>
+<body>
+<header>
+  <img src="/icon.png" alt="وسق">
+  <h1>تتبّع شحنتك</h1>
+  <p>وسق — توصيل من بابل لكل العراق</p>
+</header>
+<main>
+  <div class="card" id="box"><p class="muted">جاري تحميل حالة الشحنة…</p></div>
+  <div class="card" id="steps" hidden></div>
+  <a class="btn" href="/">حمّل تطبيق وسق</a>
+  <p class="muted" id="upd"></p>
+</main>
+<script>
+(function(){
+  var PROJECT="gen-lang-client-0107150911";
+  var DB="ai-studio-android-11a35abb-a0e9-4c82-8d8f-1ccf98520cbb";
+  var STEPS=[["PENDING","بانتظار الاستلام","الطلب مسجّل وننتظر المندوب يستلمه"],
+             ["PICKED_UP","تم الاستلام","المندوب استلم الطرد من المرسل"],
+             ["IN_TRANSIT","في الطريق","الطرد بالطريق للمحافظة/المنطقة"],
+             ["OUT_FOR_DELIVERY","خرج للتوصيل","المندوب بطريقه للمستلم"],
+             ["DELIVERED","تم التسليم","وصل الطرد للمستلم ✅"]];
+  var box=document.getElementById("box"), steps=document.getElementById("steps"), upd=document.getElementById("upd");
+  var id=new URLSearchParams(location.search).get("id")||"";
+  if(!/^[A-Za-z0-9_-]{6,128}$/.test(id)){box.innerHTML='<p class="muted">الرابط غير صحيح. اطلب من المرسل رابط التتبع من تطبيق وسق.</p>';return;}
+  function esc(t){var d=document.createElement("div");d.textContent=t==null?"":String(t);return d.innerHTML;}
+  function load(){
+    fetch("https://firestore.googleapis.com/v1/projects/"+PROJECT+"/databases/"+DB+"/documents/public_tracking/"+encodeURIComponent(id))
+    .then(function(r){ if(r.status==404) throw "nf"; if(!r.ok) throw "err"; return r.json(); })
+    .then(function(doc){
+      var f=doc.fields||{}; function v(k){var x=f[k];return x?(x.stringValue||x.timestampValue||""):"";}
+      var st=v("status"), cancelled= st==="CANCELLED";
+      var idx=STEPS.findIndex(function(s){return s[0]===st;});
+      var label= cancelled ? "تم إلغاء الشحنة" : (idx>=0?STEPS[idx][1]:st);
+      box.innerHTML='<div class="code">رقم التتبع<br><b>'+esc(v("trackingCode"))+'</b></div>'+
+        '<div class="route"><span>'+esc(v("pickupCity"))+'</span><span>⬅</span><span>'+esc(v("dropoffCity"))+'</span></div>'+
+        '<span class="badge'+(cancelled?' cancel':'')+'">'+esc(label)+'</span>';
+      if(!cancelled){
+        steps.hidden=false;
+        steps.innerHTML='<ol>'+STEPS.map(function(s,i){
+          var c= i<idx?"done": (i===idx?(st==="DELIVERED"?"done":"now"):"");
+          return '<li class="'+c+'"><span class="dot">'+(i<=idx?"✓":(i+1))+'</span><span class="tx"><b>'+s[1]+'</b><small>'+s[2]+'</small></span></li>';
+        }).join("")+'</ol>';
+      } else steps.hidden=true;
+      var t=v("updatedAt"); if(t){ upd.textContent="آخر تحديث: "+new Date(t).toLocaleString("ar-IQ"); }
+    })
+    .catch(function(e){
+      box.innerHTML='<p class="muted">'+(e==="nf"?"ما لگينا هذي الشحنة. تأكد من الرابط أو اسأل المرسل.":"تعذر تحميل الحالة حالياً، حاول بعد شوي.")+'</p>';
+    });
+  }
+  load(); setInterval(load, 30000);
+})();
+</script>
+</body>
+</html>
