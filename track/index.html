@@ -31,6 +31,13 @@
   li:not(:last-child)::after{content:"";position:absolute;right:12px;top:38px;bottom:-8px;width:2px;background:#dfe7e5}
   li.done:not(:last-child)::after{background:var(--g)}
   .muted{color:var(--m);font-size:13px;text-align:center}
+  .act{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .act button,.act a{flex:1 1 45%;border:1.5px solid var(--g);background:#fff;color:var(--g);font:inherit;font-weight:700;border-radius:12px;padding:10px;cursor:pointer;text-align:center;text-decoration:none}
+  .act button.on{background:var(--g);color:#fff}
+  .stars button{font-size:26px;border:0;background:none;color:#cbd5d3;cursor:pointer;padding:0 2px}
+  .stars button.on{color:var(--a)}
+  textarea{width:100%;border:1.5px solid #dfe7e5;border-radius:12px;padding:10px;font:inherit;margin-top:8px}
+  .ok{color:var(--g);font-weight:700;font-size:14px;margin-top:8px}
   a.btn{display:block;text-align:center;background:var(--g);color:#fff;text-decoration:none;font-weight:800;border-radius:14px;padding:14px;margin-top:6px}
 </style>
 </head>
@@ -42,6 +49,9 @@
 </header>
 <main>
   <div class="card" id="box"><p class="muted">جاري تحميل حالة الشحنة…</p></div>
+  <div class="card" id="courier" hidden></div>
+  <div class="card" id="pref" hidden></div>
+  <div class="card" id="rate" hidden></div>
   <div class="card" id="steps" hidden></div>
   <a class="btn" href="/">حمّل تطبيق وسق</a>
   <p class="muted" id="upd"></p>
@@ -78,10 +88,63 @@
         }).join("")+'</ol>';
       } else steps.hidden=true;
       var t=v("updatedAt"); if(t){ upd.textContent="آخر تحديث: "+new Date(t).toLocaleString("ar-IQ"); }
+      render(st, f);
     })
     .catch(function(e){
       box.innerHTML='<p class="muted">'+(e==="nf"?"ما لگينا هذي الشحنة. تأكد من الرابط أو اسأل المرسل.":"تعذر تحميل الحالة حالياً، حاول بعد شوي.")+'</p>';
     });
+  }
+  // v23: courier contact, preferred delivery time, and one rating after delivery.
+  var cBox=document.getElementById("courier"), pBox=document.getElementById("pref"), rBox=document.getElementById("rate");
+  var TIMES=[["TODAY_MORNING","اليوم صباحاً"],["TODAY_EVENING","اليوم مساءً"],["TOMORROW_MORNING","باجر صباحاً"],["TOMORROW_EVENING","باجر مساءً"],["ANY","أي وقت"]];
+  var stars=0, sent=false;
+  function sv(f,k){var x=f[k];return x?(x.stringValue||x.integerValue||""):"";}
+  function commit(fields, cb){
+    var name="projects/"+PROJECT+"/databases/"+DB+"/documents/public_tracking/"+id, mask=[], ff={};
+    Object.keys(fields).forEach(function(k){ mask.push(k); var v=fields[k]; ff[k]= typeof v==="number" ? {integerValue:String(v)} : {stringValue:String(v)}; });
+    fetch("https://firestore.googleapis.com/v1/projects/"+PROJECT+"/databases/"+DB+"/documents:commit",{
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({writes:[{update:{name:name,fields:ff},updateMask:{fieldPaths:mask},
+        updateTransforms:[{fieldPath:"customerUpdatedAt",setToServerValue:"REQUEST_TIME"}],currentDocument:{exists:true}}]})
+    }).then(function(r){cb(r.ok);}).catch(function(){cb(false);});
+  }
+  function render(st, f){
+    var done=st==="DELIVERED", cancelled=st==="CANCELLED";
+    var cn=sv(f,"courierName"), cp=sv(f,"courierPhone").replace(/[^0-9+]/g,"");
+    if(cp && !done && !cancelled){
+      cBox.hidden=false;
+      cBox.innerHTML='<b>المندوب: '+esc(cn||"مندوب وسق")+'</b><div class="act"><a href="tel:'+esc(cp)+'">📞 اتصال</a>'+
+        '<a href="https://wa.me/'+esc(cp.replace(/^0/,"964"))+'">💬 واتساب</a></div>';
+    } else cBox.hidden=true;
+    if(!done && !cancelled){
+      var cur=sv(f,"preferredTime");
+      pBox.hidden=false;
+      pBox.innerHTML='<b>شوكت يناسبك الاستلام؟</b><div class="act">'+TIMES.map(function(t){
+        return '<button data-t="'+t[0]+'" class="'+(cur===t[0]?"on":"")+'">'+t[1]+'</button>';}).join("")+'</div><div id="pmsg"></div>';
+      Array.prototype.forEach.call(pBox.querySelectorAll("button"),function(b){
+        b.onclick=function(){ commit({preferredTime:b.getAttribute("data-t")},function(ok){
+          document.getElementById("pmsg").innerHTML= ok?'<div class="ok">✓ وصل اختيارك للمندوب</div>':'<div class="muted">ما گدرنا نحفظ، حاول مرة ثانية</div>';
+          if(ok) load(); }); };
+      });
+    } else pBox.hidden=true;
+    if(done && !sv(f,"customerRating") && !sent){
+      rBox.hidden=false;
+      if(!rBox.dataset.ready){
+        rBox.dataset.ready="1";
+        rBox.innerHTML='<b>قيّم التوصيل</b><div class="stars">'+[1,2,3,4,5].map(function(n){return '<button data-n="'+n+'">★</button>';}).join("")+
+          '</div><textarea id="cm" maxlength="200" placeholder="ملاحظة (اختياري)"></textarea><div class="act"><button id="rs" class="on">إرسال التقييم</button></div><div id="rmsg"></div>';
+        Array.prototype.forEach.call(rBox.querySelectorAll(".stars button"),function(b){
+          b.onclick=function(){ stars=+b.getAttribute("data-n");
+            Array.prototype.forEach.call(rBox.querySelectorAll(".stars button"),function(x){ x.className= +x.getAttribute("data-n")<=stars?"on":""; }); };
+        });
+        document.getElementById("rs").onclick=function(){
+          if(!stars){ document.getElementById("rmsg").innerHTML='<div class="muted">اختار عدد النجوم أول</div>'; return; }
+          var data={customerRating:stars}, c=document.getElementById("cm").value.trim().slice(0,200); if(c) data.customerComment=c;
+          commit(data,function(ok){ if(ok){ sent=true; rBox.innerHTML='<div class="ok">شكراً لتقييمك ❤️</div>'; }
+            else document.getElementById("rmsg").innerHTML='<div class="muted">ما گدرنا نرسل التقييم، حاول بعدين</div>'; });
+        };
+      }
+    } else if(!sent) rBox.hidden=true;
   }
   load(); setInterval(load, 30000);
 })();
